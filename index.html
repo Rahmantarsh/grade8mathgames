@@ -277,7 +277,7 @@ function finish(){
  save();
 }
 // Paste your Google Apps Script web app link between the quotes to send every result to your Google Sheet.
-const SHEET_URL="https://docs.google.com/spreadsheets/d/1C8zR1FFA0xQYxbnl5yFCRCCL9l1QfuvknMaNNw3sq4Q/edit?usp=sharing";
+const SHEET_URL="https://script.google.com/macros/s/AKfycbz2-zfc6S3Q4IN7v48nL7Z9l7dtsywQWpxXfVY4B150q610Pu7s5g6FFvaZ4Bfb0lbOkw/exec";
 async function save(){
  const s=$("status");s.className="";s.textContent="";
  const weak=Object.entries(st.hits).filter(([t,h])=>h[0]<h[1]).map(([t])=>t).join(", ");
