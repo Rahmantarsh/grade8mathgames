@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Year 8 Maths Challenge</title>
+<meta name="claude:search" content="A single-player Year 8 maths quiz challenge for students on a class link. The student enters their name, answers timed multiple-choice questions with diagrams on angles, sampling, fractions, decimals, circles and symmetry, then sees a score card. Scores are saved for the teacher, who can open a results table. Similar to a timed classroom quiz game.">
+<style>
+:root{--ink:#14213d;--bg:#f4f1ea;--blue:#1d6fd8;--blue2:#dbe9fb;--ok:#1f9d55;--bad:#c0392b;--card:#fff;--gold:#ffd23f}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;touch-action:manipulation}
+.f{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .12em;line-height:1.05;font-size:.85em}
+.f i{font-style:normal;padding:0 .15em;border-bottom:.09em solid currentColor}
+.f b{font-weight:inherit;padding:0 .15em}
+.screen{position:fixed;inset:0;display:none}
+.screen.on{display:flex}
+button{font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+
+<style>
+#setup{align-items:center;justify-content:center;background:linear-gradient(135deg,var(--blue2),#fde3da)}
+.box{background:var(--card);border-radius:28px;padding:3vh 4vw;width:min(760px,94vw);max-height:96vh;overflow:auto;box-shadow:0 12px 40px #0003;text-align:center}
+.box h1{font-size:clamp(26px,4.6vw,56px);letter-spacing:-.02em}
+.sub{font-size:clamp(14px,1.8vw,22px);opacity:.7;margin:.6vh 0 2.4vh}
+.box label{display:block;text-align:left;font-weight:700;font-size:clamp(13px,1.6vw,20px);margin-bottom:1.4vh}
+.box input{width:100%;margin-top:6px;font:inherit;font-size:clamp(18px,2.4vw,32px);padding:1.1vh 1vw;border-radius:14px;border:4px solid var(--blue);outline:none}
+.box input.err{border-color:var(--bad)}
+.grp{font-size:clamp(13px,1.5vw,19px);font-weight:700;margin-top:1.6vh}
+.chips{display:flex;gap:8px;margin-top:8px;justify-content:center;flex-wrap:wrap}
+.chip{font-weight:700;font-size:clamp(14px,1.8vw,24px);padding:.9vh 1.3vw;border-radius:999px;border:3px solid var(--ink);background:#fff;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff}
+.go{font-weight:800;font-size:clamp(22px,3.2vw,44px);padding:1.5vh 4vw;border:0;border-radius:20px;background:var(--ok);color:#fff;box-shadow:0 6px 0 #146b3a;margin-top:3vh}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #146b3a}
+.link{background:none;border:0;text-decoration:underline;color:var(--ink);opacity:.65;margin-top:2vh;font-size:clamp(12px,1.4vw,18px)}
+</style>
+<div id="setup" class="screen on">
+ <div class="box">
+  <h1>🎯 Year 8 Maths Challenge</h1>
+  <p class="sub">10 questions · 30 seconds each · a mix of topics from your revision sheet. Your teacher will see your name and score.</p>
+  <label>Your full name<input id="nm" maxlength="40" placeholder="Type your name" autocomplete="off"></label>
+  <label>Class (optional)<input id="cl" maxlength="12" placeholder="e.g. 8A" autocomplete="off" style="border-color:#aaa"></label>
+        <button class="go" id="start">START ▶</button><br>
+  <button class="btn" id="tview" style="margin-top:2vh;font-size:clamp(13px,1.6vw,20px)">👩‍🏫 Teacher: see all student results</button>
+ </div>
+</div>
+
+<style>
+#game{flex-direction:column;gap:1.3vh;padding:1.6vh 1.6vw}
+#bar{display:flex;align-items:center;gap:1.2vw;font-weight:800;font-size:clamp(14px,2vw,28px)}
+#bar .who{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar .pill{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:.3vh 1.2vw}
+#bar .sc{background:var(--blue);color:#fff;border-color:var(--blue)}
+#tm{min-width:2.6em;text-align:center}
+#tm.low{background:var(--bad);color:#fff;border-color:var(--bad);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+#prog{height:1.4vh;background:#0002;border-radius:99px;overflow:hidden}
+#prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .4s}
+#tbar{height:.9vh;background:#0002;border-radius:99px;overflow:hidden}
+#tbar i{display:block;height:100%;background:var(--gold);width:100%}
+#qcard{flex:1;min-height:0;background:var(--card);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.6vh 2vw;box-shadow:0 6px 24px #0002}
+#qtopic{flex:none;font-weight:800;text-transform:uppercase;letter-spacing:.12em;font-size:clamp(11px,1.3vw,18px);padding:.4vh 1vw;border-radius:999px;background:var(--ink);color:#fff;margin-bottom:1.2vh}
+#qdiag{flex:none;display:flex;justify-content:center;height:34vh;width:100%;margin-bottom:1vh}
+#qdiag:empty{display:none}
+#qdiag svg{height:100%;width:100%}
+#qtext{font-weight:700;font-size:clamp(22px,3.2vw,50px);line-height:1.25}
+#qcard.hasd #qtext{font-size:clamp(17px,2.3vw,36px)}
+#ans{flex:none;height:32vh;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:1.2vh 1.2vw}
+.ans{min-height:0;min-width:0;font-weight:800;font-size:clamp(20px,3.2vw,50px);border:0;border-radius:20px;background:#fff;color:var(--ink);display:flex;align-items:center;gap:.5em;padding:0 .7em;text-align:left;box-shadow:0 .7vh 0 #0003;transition:transform .08s}
+.ans:active{transform:translateY(.5vh);box-shadow:0 .2vh 0 #0003}
+.ans .L{flex:none;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;font-size:.7em;color:#fff;background:var(--blue)}
+.ans.long{font-size:clamp(14px,1.9vw,30px);line-height:1.15}
+.ans.right{background:var(--ok);color:#fff;animation:pop .4s}
+.ans.wrong{background:#f3b5ad;text-decoration:line-through}
+.ans.show{outline:6px solid var(--ok)}
+.ans.dis{pointer-events:none}
+@keyframes pop{50%{transform:scale(1.05)}}
+#msg{flex:none;height:5vh;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(15px,2.2vw,32px)}
+</style>
+<div id="game" class="screen">
+ <div id="bar"><span class="who" id="who"></span><span class="pill" id="qn">1/10</span><span class="pill sc" id="sc">0 pts</span><span class="pill" id="tm">30</span></div>
+ <div id="prog"><i></i></div>
+ <div id="tbar"><i></i></div>
+ <div id="qcard"><div id="qtopic"></div><div id="qdiag"></div><div id="qtext"></div></div>
+ <div id="msg"></div>
+ <div id="ans"></div>
+</div>
+
+<style>
+#res{align-items:center;justify-content:center;background:linear-gradient(135deg,#fff3c4,var(--blue2))}
+#card{background:#fff;border-radius:28px;padding:3vh 4vw;width:min(720px,94vw);max-height:96vh;overflow:auto;text-align:center;box-shadow:0 12px 40px #0003}
+#card .stars{font-size:clamp(30px,5vw,60px)}
+#card .nm{font-size:clamp(22px,3.4vw,44px);font-weight:800}
+#card .big{font-size:clamp(50px,10vw,130px);font-weight:900;line-height:1;color:var(--blue)}
+#card .meta{font-size:clamp(13px,1.7vw,22px);opacity:.75;margin:.6vh 0 1.6vh}
+.tb{width:100%;border-collapse:collapse;font-size:clamp(13px,1.6vw,20px);margin:1vh 0 1.6vh;text-align:left}
+.tb td,.tb th{padding:.5vh .6vw;border-bottom:1px solid #0002}
+.tb th{opacity:.6;font-size:.8em;text-transform:uppercase}
+#status{font-weight:700;font-size:clamp(13px,1.6vw,20px);margin:1vh 0}
+#status.ok{color:var(--ok)}#status.bad{color:var(--bad)}
+.btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{font-weight:800;font-size:clamp(15px,2vw,26px);padding:1.1vh 2vw;border-radius:14px;border:3px solid var(--ink);background:#fff;color:var(--ink)}
+.btn.pri{background:var(--ink);color:#fff}
+#txt{width:100%;margin-top:1.2vh;font:inherit;font-size:clamp(12px,1.4vw,18px);border-radius:12px;border:2px solid #0003;padding:1vh 1vw;display:none;resize:none}
+</style>
+<div id="res" class="screen">
+ <div id="card">
+  <div class="stars" id="stars"></div>
+  <div class="nm" id="rn"></div>
+  <div class="big" id="rs"></div>
+  <div class="meta" id="rm"></div>
+  <table class="tb" id="rt"></table>
+  <div id="status"></div>
+  <div class="btnrow"><button class="btn pri" id="copy">📋 Copy my result</button><a class="btn" id="wa" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">💬 Send to teacher on WhatsApp</a><button class="btn" id="again">Play again</button></div>
+  <textarea id="txt" rows="5" readonly></textarea>
+ </div>
+</div>
+
+<style>
+#teach{align-items:flex-start;justify-content:center;background:var(--bg);overflow:auto;padding:3vh 2vw}
+#teach .box{text-align:left;max-width:900px}
+#teach h1{font-size:clamp(22px,3vw,40px)}
+</style>
+<div id="teach" class="screen">
+ <div class="box">
+  <h1>📊 Teacher results</h1>
+  <p class="sub" id="tinfo">Loading…</p>
+  <table class="tb" id="tt"></table>
+  <div class="btnrow"><button class="btn" id="tback">← Back</button><button class="btn" id="trefresh">🔄 Refresh</button><button class="btn pri" id="tcsv">📋 Copy as spreadsheet</button></div><textarea id="tcsvtxt" rows="6" readonly style="width:100%;margin-top:1.2vh;display:none;font:inherit;font-size:13px"></textarea>
+ </div>
+</div>
+
+<script>
+const F=(a,b)=>`<span class="f"><i>${a}</i><b>${b}</b></span>`;
+const M=(w,a,b)=>`${w} ${F(a,b)}`;
+// ---------- SVG diagram helpers ----------
+const SV=(w,h,i)=>`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" font-family="Trebuchet MS,Segoe UI,sans-serif">${i}</svg>`;
+const col=t=>/^[a-z?]/i.test(t)&&!/^\d/.test(t)?"#d62828":"#1d4ed8";
+const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||17}" font-weight="700" fill="${o.c||col(t)}" text-anchor="${o.a||"middle"}" ${o.i?'font-style="italic"':""}>${t}</text>`;
+const ND=(x,y,t)=>T(x,y,t,{c:"#14213d"});
+const LN=(a,b,c,d,w=3,c2="#14213d",x="")=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${c2}" stroke-width="${w}" stroke-linecap="round" ${x}/>`;
+const ARW=(x,y)=>`<polygon points="${x},${y} ${x-11},${y-6} ${x-11},${y+6}" fill="#14213d"/>`;
+// two parallel lines + transversal. L = {pos:text}; positions: Pur Pul Plr Pll (at AB), Qur Qul Qlr Qll (at CD)
+const POS={Pur:[232,46],Pul:[168,46],Plr:[234,90],Pll:[164,90],Qur:[192,148],Qul:[126,148],Qlr:[196,190],Qll:[124,190]};
+const par=(L,dim)=>{let o=LN(40,60,340,60)+ARW(340,60)+LN(40,160,340,160)+ARW(340,160)+LN(221,10,139,210,3.5);
+ o+=ND(22,66,"A")+ND(362,66,"B")+ND(22,166,"C")+ND(362,166,"D");
+ // parallel markers
+ o+=`<polyline points="300,52 308,60 300,68" fill="none" stroke="#14213d" stroke-width="2.5"/><polyline points="300,152 308,160 300,168" fill="none" stroke="#14213d" stroke-width="2.5"/>`;
+ for(const k in L)o+=T(POS[k][0],POS[k][1],L[k],{s:19});
+ return SV(380,220,o)};
+// triangle PQR with QR extended to S. q,p,r interior labels, e exterior label at R
+const tri=(q,p,r,e)=>{let o=`<polygon points="40,170 160,170 105,35" fill="#fff8e1" stroke="#14213d" stroke-width="3.5" stroke-linejoin="round"/>`+LN(160,170,250,170)+ARW(252,170);
+ o+=ND(105,22,"P")+ND(30,192,"Q")+ND(160,192,"R")+ND(264,176,"S");
+ if(q)o+=T(75,160,q,{s:18});if(p)o+=T(105,70,p,{s:18});if(r)o+=T(139,156,r,{s:18});if(e)o+=T(206,158,e,{s:18});
+ return SV(290,205,o)};
+const circ=(lab,rad)=>{let o=`<circle cx="110" cy="100" r="80" fill="#e0f2fe" stroke="#14213d" stroke-width="3.5"/><circle cx="110" cy="100" r="4" fill="#14213d"/>`;
+ if(rad)o+=LN(110,100,190,100,3.5,"#d62828")+T(150,90,lab,{c:"#d62828",s:18});
+ else o+=LN(30,100,190,100,3.5,"#d62828")+T(110,88,lab,{c:"#d62828",s:18});
+ return SV(220,200,o)};
+const poly=(n,lines)=>{const cx=100,cy=100,r=80,pts=[];for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;pts.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}
+ let o=`<polygon points="${pts.map(p=>p.join(",")).join(" ")}" fill="#ede9fe" stroke="#14213d" stroke-width="3.5" stroke-linejoin="round"/>`;
+ return SV(200,200,o)};
+const pie=()=>{const c=[100,100],r=80,pt=a=>[100+r*Math.cos(a),100+r*Math.sin(a)];
+ const sl=(a0,a1,f)=>{const p=pt(a0),q=pt(a1),big=(a1-a0)>Math.PI?1:0;return `<path d="M100,100 L${p[0]},${p[1]} A${r},${r} 0 ${big} 1 ${q[0]},${q[1]} Z" fill="${f}" stroke="#14213d" stroke-width="3"/>`};
+ const h=Math.PI/2;return SV(200,200,sl(-h,0,"#ef4444")+sl(0,Math.PI,"#3b82f6")+sl(Math.PI,3*h,"#22c55e")+T(142,72,"red",{c:"#fff",s:15})+T(100,150,"blue",{c:"#fff",s:17})+T(62,72,"?",{c:"#fff",s:26}))};
+const rectD=()=>SV(340,170,`<rect x="40" y="40" width="220" height="70" fill="#dcfce7" stroke="#14213d" stroke-width="3.5"/>`+T(150,82,"Area = 9 m²",{c:"#14213d",s:20})+T(150,28,"length = ?",{s:19})+`<g>${T(278,80,"¾ m",{c:"#1d4ed8",s:18,a:"start"})}</g>`);
+
+// Questions from the Year 8 revision sheet (text-only versions, no diagrams needed)
+const Q=[
+{t:"Angles",d:par({Plr:"124°",Qur:"b"}),q:"AB and CD are parallel. Find the size of angle <i>b</i>.",o:["34°","56°","124°","90°"],a:1},
+{t:"Angles",d:par({Pur:"a",Qur:"d"}),q:"AB and CD are parallel. Angles <i>a</i> and <i>d</i> are equal. What is the reason?",o:["Alternate angles","Corresponding angles","Vertically opposite angles","Angles on a straight line"],a:1},
+{t:"Angles",d:par({Plr:"65°",Qul:"y"}),q:"AB and CD are parallel. These are alternate (Z-shape) angles. Find <i>y</i>.",o:["25°","65°","115°","130°"],a:1},
+{t:"Angles",d:par({Pll:"110°",Qul:"p"}),q:"AB and CD are parallel. These are co-interior (C-shape) angles. Find <i>p</i>.",o:["70°","110°","90°","250°"],a:0},
+{t:"Angles",d:par({Pur:"70°",Plr:"a",Qur:"b",Qll:"c"}),q:"AB ∥ CD. Angle EPB = 70°. Find angle <i>a</i>.",o:["20°","70°","110°","290°"],a:2},
+{t:"Angles",d:par({Pur:"70°",Plr:"a",Qur:"b",Qll:"c"}),q:"AB ∥ CD. Angle EPB = 70°. Find angle <i>b</i> and its reason.",o:["70°, corresponding","110°, corresponding","70°, straight line","110°, vertically opposite"],a:0},
+{t:"Angles",d:par({Pur:"70°",Plr:"a",Qur:"b",Qll:"c"}),q:"AB ∥ CD. Angle EPB = 70°. Angle <i>c</i> = angle <i>b</i> because they are…",o:["Alternate angles","Co-interior angles","Vertically opposite angles","Angles on a straight line"],a:2},
+{t:"Angles",d:tri("45°","y",null,"115°"),q:"The exterior angle at R is 115° and angle Q = 45°. Find angle <i>y</i>.",o:["160°","70°","65°","80°"],a:1},
+{t:"Angles",d:tri("70°","45°",null,"?"),q:"In triangle PQR, side QR is extended to S. Find the exterior angle PRS.",o:["65°","115°","180°","25°"],a:1},
+{t:"Angles",d:tri("70°","45°","?",null),q:"In triangle PQR, angle P = 45° and angle Q = 70°. Find the interior angle PRQ.",o:["115°","75°","65°","55°"],a:2},
+{t:"Angles",d:tri("50°","?",null,"120°"),q:"A different triangle: the exterior angle is 120° and one interior opposite angle is 50°. Find the other interior opposite angle.",o:["70°","60°","170°","10°"],a:0},
+{t:"Sampling",q:"Best way to pick a fair sample of 30 learners from a school?",o:["First 30 in the canteen queue","30 chess club members","30 chosen at random from the whole school","Your 30 closest friends"],a:2},
+{t:"Sampling",q:`A shop has 600 customers and asks 50 of them. What is the <u>sample</u>?`,o:["All 600 customers","The 50 asked","The shop staff","The flavours"],a:1},
+{t:"Sampling",q:`A shop has 600 customers and asks 50 of them. What is the <u>population</u>?`,o:["The 50 asked","The shop staff","The 600 customers","Just 1 customer"],a:2},
+{t:"Sampling",q:"A manager asks only the first 15 customers on Friday evening. Why is the sample poor?",o:["It is biased: not everyone has a chance","It is random","It is too large","It is representative"],a:0},
+{t:"Fractions",q:`Which fraction is a <u>recurring</u> decimal?`,o:[F(1,8),F(2,5),F(2,3),F(3,4)],a:2},
+{t:"Fractions",q:`Which symbol? ${M(3,1,5)} … ${M(3,2,5)}`,o:["&gt;","=","&lt;","Not enough information"],a:2},
+{t:"Fractions",q:`Work out ${M(3,1,2)} − ${M(1,1,4)}`,o:[M(2,1,4),M(2,3,4),"2",M(1,3,4)],a:0},
+{t:"Fractions",q:`Work out 3 × ${M(1,1,3)}`,o:[M(3,1,3),"4",M(4,1,3),"3"],a:1},
+{t:"Fractions",q:`Work out 5 ÷ ${F(1,2)}`,o:[F(5,2),"10",F(1,10),"2.5"],a:1},
+{t:"Fractions",q:`The reciprocal of ${F(3,4)} is…`,o:[F(4,3),F(3,4),F(1,12),F(3,3)],a:0},
+{t:"Fractions",q:`Work out ${F(1,3)} × (${F(3,4)} − ${F(1,4)}). Simplest form.`,o:[F(1,6),F(1,3),F(3,12),F(1,2)],a:0},
+{d:pie(),t:"Fractions",q:`A bag of beads: ${F(1,4)} red, ${F(1,2)} blue, the rest green. What fraction is green?`,o:[F(1,2),F(3,4),F(1,4),F(1,8)],a:2},
+{d:rectD(),t:"Fractions",q:`A path has area 9 m² and width ${F(3,4)} m. Its length is…`,o:["6.75 m","12 m","9.75 m","7 m"],a:1},
+{t:"Decimals",q:`Write ${F(5,6)} as a decimal.`,o:["0.8","0.56","0.8333… (3 recurs)","0.85"],a:2},
+{t:"Decimals",q:`Smallest of ${F(3,5)}, 0.55 and 58%?`,o:[F(3,5),"0.55","58%","They are all equal"],a:1},
+{t:"Decimals",q:`Largest of ${F(3,5)}, 0.55 and 58%?`,o:[F(3,5),"0.55","58%","They are all equal"],a:0},
+{d:circ("d = 8 cm"),t:"Circles",q:"Circle with diameter 8 cm. Circumference? (π = 3.14)",o:["50.24 cm","25.12 cm","12.56 cm","200.96 cm"],a:1},
+{d:circ("d = 30 cm"),t:"Circles",q:"A wheel has diameter 30 cm. Circumference? (π = 3.14)",o:["188.4 cm","47.1 cm","94.2 cm","942 cm"],a:2},
+{d:circ("r = 5 cm",true),t:"Circles",q:"A circle has radius 5 cm. Circumference? (π = 3.14)",o:["15.7 cm","78.5 cm","62.8 cm","31.4 cm"],a:3},
+{t:"Circles",q:"Which formula gives circumference?",o:["C = π × d","C = π × r × r","C = d ÷ π","C = 2 × d"],a:0},
+{d:poly(6),t:"Symmetry",q:"How many lines of symmetry does a regular hexagon have?",o:["3","6","12","2"],a:1},
+{t:"Symmetry",q:"A regular polygon has 5 lines of symmetry. How many sides does it have?",o:["10","6","5","4"],a:2},
+{d:poly(3),t:"Symmetry",q:"How many lines of symmetry does an equilateral triangle have?",o:["1","3","6","0"],a:1}
+];
+
+const TOPICS=["All",...new Set(Q.map(q=>q.t))];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cfg={topic:"Mixed",count:10,secs:30};let st=null,tmr=null,db=null;
+function chips(el,vals,key,fmt){el.innerHTML="";vals.forEach(v=>{const b=document.createElement("button");b.className="chip"+(cfg[key]===v?" on":"");b.textContent=fmt?fmt(v):v;b.onclick=()=>{cfg[key]=v;[...el.children].forEach(c=>c.classList.remove("on"));b.classList.add("on")};el.appendChild(b)})}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+let ac,muted=false;function beep(f,d,type="sine",v=.15,when=0){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+when;o.start(t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.stop(t+d)}catch(e){}}
+
+// db is optional: used to save results for the teacher
+(async()=>{try{db=await claude.use("db")}catch(e){db=null}})();
+
+function start(){
+ const name=$("nm").value.trim();
+ if(!name){$("nm").classList.add("err");$("nm").focus();return}
+ const pool=Q;
+ const by={};shuffle(pool).forEach(q=>(by[q.t]=by[q.t]||[]).push(q));
+ const lists=shuffle(Object.values(by));let deck=[];
+ while(deck.length<cfg.count&&lists.some(l=>l.length))for(const l of lists){if(l.length&&deck.length<cfg.count)deck.push(l.shift())}
+ deck=shuffle(deck);
+ st={name,cls:$("cl").value.trim(),deck,i:-1,score:0,hits:{},t0:Date.now(),done:true,left:0,adv:0};
+ deck.forEach(q=>{st.hits[q.t]=st.hits[q.t]||[0,0]});
+ $("who").textContent=name+(st.cls?" · "+st.cls:"");
+ show("game");next();
+}
+function next(){
+ clearTimeout(st.adv);clearInterval(tmr);
+ st.i++;
+ if(st.i>=st.deck.length)return finish();
+ const q=st.deck[st.i];st.cur=q;st.done=false;st.left=cfg.secs;
+ const order=shuffle([0,1,2,3]);st.correct=order.indexOf(q.a);
+ $("qtopic").textContent=q.t;$("qtext").innerHTML=q.q;$("qdiag").innerHTML=q.d||"";$("qcard").classList.toggle("hasd",!!q.d);
+ $("qn").textContent=(st.i+1)+"/"+st.deck.length;$("sc").textContent=st.score+" pts";
+ $("prog").firstElementChild.style.width=(st.i/st.deck.length*100)+"%";
+ $("msg").textContent="";
+ const box=$("ans");box.innerHTML="";
+ order.forEach((oi,k)=>{const b=document.createElement("button");b.className="ans"+(q.o[oi].replace(/<[^>]*>/g,"").length>14?" long":"");b.innerHTML=`<span class="L">${"ABCD"[k]}</span><span>${q.o[oi]}</span>`;b.onclick=()=>pick(k);box.appendChild(b)});
+ tick();
+ tmr=setInterval(()=>{if(st.done)return;st.left--;tick();if(st.left<=0)reveal(-1,"⏰ Time's up!")},1000);
+}
+function tick(){const t=$("tm");t.textContent=Math.max(st.left,0);t.classList.toggle("low",st.left<=5&&!st.done);$("tbar").firstElementChild.style.width=(Math.max(st.left,0)/cfg.secs*100)+"%"}
+function pick(k){if(st.done)return;reveal(k,k===st.correct?"✅ Correct!":"❌ Not quite")}
+function reveal(k,text){
+ st.done=true;clearInterval(tmr);tick();
+ const ok=k===st.correct;
+ st.hits[st.cur.t][1]++;
+ if(ok){st.score++;st.hits[st.cur.t][0]++;beep(660,.15);beep(880,.25,"sine",.15,.12)}else beep(150,.35,"sawtooth",.12);
+ $("sc").textContent=st.score+" pts";$("msg").textContent=text;
+ const bs=$("ans").children;
+ [...bs].forEach((b,i)=>{b.classList.add("dis");if(i===st.correct)b.classList.add(ok?"right":"show");else if(i===k)b.classList.add("wrong")});
+ st.adv=setTimeout(next,ok?1200:2400);
+}
+function finish(){
+ st.secsTotal=Math.round((Date.now()-st.t0)/1000);
+ const n=st.deck.length,pct=Math.round(st.score/n*100);
+ st.n=n;st.pct=pct;
+ $("stars").textContent=pct>=90?"🌟🌟🌟":pct>=60?"⭐⭐":pct>=30?"⭐":"💪";
+ $("rn").textContent=st.name+(st.cls?" · "+st.cls:"");
+ $("rs").textContent=st.score+" / "+n;
+ $("rm").textContent=pct+"%  ·  "+Math.floor(st.secsTotal/60)+"m "+(st.secsTotal%60)+"s  ·  "+new Date().toLocaleDateString();
+ const rows=Object.entries(st.hits).map(([t,h])=>`<tr><td>${esc(t)}</td><td>${h[0]} / ${h[1]}</td></tr>`).join("");
+ $("rt").innerHTML="<tr><th>Topic</th><th>Correct</th></tr>"+rows;
+ const lines=["Year 8 Maths Challenge","Name: "+st.name+(st.cls?" ("+st.cls+")":""),"Score: "+st.score+"/"+n+" ("+pct+"%)","Time: "+st.secsTotal+"s","Topic: "+cfg.topic,...Object.entries(st.hits).map(([t,h])=>t+": "+h[0]+"/"+h[1]),"Date: "+new Date().toLocaleString()];
+ st.text=lines.join("\n");
+ $("txt").value=st.text;$("wa").href="https://wa.me/?text="+encodeURIComponent(st.text);$("txt").style.display="none";
+ show("res");beep(523,.2,"triangle",.18);beep(784,.3,"triangle",.18,.15);
+ save();
+}
+async function save(){
+ const s=$("status");s.className="";s.textContent="Sending your result to your teacher…";
+ try{
+  if(!db)db=await claude.use("db");
+  if(!db)throw 0;
+  const id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  await db.doc("results/"+id).set({name:st.name,cls:st.cls,score:st.score,total:st.n,pct:st.pct,secs:st.secsTotal,topic:cfg.topic,by:st.hits,at:Date.now()});
+  s.className="ok";s.textContent="✅ Your result was sent to your teacher.";
+ }catch(e){
+  s.className="bad";s.textContent="⚠️ Your score was not saved automatically. Please send it to your teacher with the WhatsApp button, or show this screen to your teacher.";
+ }
+}
+$("copy").onclick=async()=>{
+ try{await navigator.clipboard.writeText(st.text);$("copy").textContent="✅ Copied!";setTimeout(()=>$("copy").textContent="📋 Copy my result",2000)}catch(e){}
+ $("txt").style.display="block";$("txt").select();
+};
+$("again").onclick=()=>show("setup");
+$("start").onclick=start;
+$("nm").addEventListener("input",()=>$("nm").classList.remove("err"));
+$("nm").addEventListener("keydown",e=>{if(e.key==="Enter")start()});
+
+// ---- teacher view ----
+let rowsCache=[];
+async function loadTeacher(){
+ show("teach");const info=$("tinfo"),tt=$("tt");tt.innerHTML="";info.textContent="Loading…";
+ try{
+  if(!db)db=await claude.use("db");
+  if(!db)throw 0;
+  const snap=await db.collection("results").get();
+  const rows=snap.docs.map(d=>d.data()).sort((a,b)=>b.at-a.at);rowsCache=rows;
+  if(!rows.length){info.textContent="No results yet. Each result appears here as soon as a student finishes the challenge.";return}
+  const names=new Set(rows.map(r=>(r.name||"").toLowerCase()));
+  info.textContent=rows.length+" attempt"+(rows.length>1?"s":"")+" from "+names.size+" student"+(names.size>1?"s":"")+" (newest first).";
+  tt.innerHTML="<tr><th>Student</th><th>Class</th><th>Score</th><th>%</th><th>Time</th><th>Topic</th><th>Weak topics</th><th>Date</th></tr>"+rows.map(r=>{
+   const weak=Object.entries(r.by||{}).filter(([t,h])=>h[0]<h[1]).map(([t])=>t).join(", ");
+   return `<tr><td>${esc(r.name)}</td><td>${esc(r.cls||"")}</td><td><b>${esc(r.score)}/${esc(r.total)}</b></td><td>${esc(r.pct)}%</td><td>${esc(r.secs)}s</td><td>${esc(r.topic)}</td><td>${esc(weak||"–")}</td><td>${esc(new Date(r.at).toLocaleString())}</td></tr>`}).join("");
+ }catch(e){info.textContent="Results are not available here. Open this page signed in to Claude with access to it."}
+}
+$("tview").onclick=loadTeacher;$("trefresh").onclick=loadTeacher;
+$("tcsv").onclick=async()=>{
+ const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const csv=["Name,Class,Score,Total,Percent,Seconds,Topic,Date",...rowsCache.map(r=>[r.name,r.cls||"",r.score,r.total,r.pct,r.secs,r.topic,new Date(r.at).toLocaleString()].map(q).join(","))].join("\n");
+ try{await navigator.clipboard.writeText(csv)}catch(e){}
+ const t=$("tcsvtxt");t.value=csv;t.style.display="block";t.select();
+};
+$("tback").onclick=()=>show("setup");
+if(location.hash==="#teacher")setTimeout(loadTeacher,300);
+</script>
+</body>
+</html>
